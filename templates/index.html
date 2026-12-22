@@ -1,0 +1,612 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareBite Global | AI Food Rescue, OTP & Trust Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html { scroll-behavior: smooth; }
+        @media print {
+            body * { visibility: hidden; }
+            #certificatePrintArea, #certificatePrintArea * { visibility: visible; }
+            #certificatePrintArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-emerald-950/95 backdrop-blur-md text-white px-4 py-3.5 shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <a href="#" class="text-xl md:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                <span class="bg-amber-400 text-emerald-950 w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow">🌱</span>
+                <span>ShareBite <span class="text-amber-400 text-xs font-bold uppercase tracking-widest ml-1">Global</span></span>
+            </a>
+            <div class="flex flex-wrap items-center gap-4 text-xs md:text-sm font-semibold">
+                <a href="#donate-section" data-i18n="nav_donate" class="hover:text-amber-300">Donate Food</a>
+                <a href="#waste-section" data-i18n="nav_waste" class="hover:text-amber-300">Waste Recycle</a>
+                <a href="#volunteer-section" data-i18n="nav_volunteer" class="hover:text-amber-300">Volunteer</a>
+                <a href="#charity-section" data-i18n="nav_charity" class="hover:text-amber-300">Charity/Trust</a>
+                <span id="translatingBadge" class="hidden text-[11px] bg-amber-400 text-emerald-950 px-2 py-0.5 rounded-full font-bold animate-pulse">Translating...</span>
+                <select id="langSwitcher" onchange="selectLanguage(this.value)" class="bg-emerald-900 text-white border border-emerald-600 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer">
+                    <option value="en">🌐 English</option>
+                    <option value="ta">🌐 தமிழ் (Tamil)</option>
+                    <option value="ml">🌐 മലയാളം (Malayalam)</option>
+                    <option value="hi">🌐 हिन्दी (Hindi)</option>
+                    <option value="kn">🌐 ಕನ್ನಡ (Kannada)</option>
+                    <option value="te">🌐 తెలుగు (Telugu)</option>
+                    <option value="bn">🌐 বাংলা (Bengali)</option>
+                    <option value="mr">🌐 मराठी (Marathi)</option>
+                    <option value="gu">🌐 ગુજરાતી (Gujarati)</option>
+                    <option value="pa">🌐 ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="or">🌐 ଓଡ଼ିଆ (Odia)</option>
+                    <option value="ur">🌐 اردو (Urdu)</option>
+                    <option value="es">🌐 Español</option>
+                    <option value="fr">🌐 Français</option>
+                    <option value="de">🌐 Deutsch</option>
+                    <option value="ar">🌐 العربية</option>
+                    <option value="ja">🌐 日本語</option>
+                    <option value="ko">🌐 한국어</option>
+                    <option value="zh">🌐 中文</option>
+                    <option value="pt">🌐 Português</option>
+                    <option value="ru">🌐 Русский</option>
+                    <option value="it">🌐 Italiano</option>
+                    <option value="id">🌐 Bahasa Indonesia</option>
+                    <option value="tr">🌐 Türkçe</option>
+                    <option value="vi">🌐 Tiếng Việt</option>
+                    <option value="th">🌐 ไทย</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <!-- OTP Modal for Accept / Pickup -->
+    <div id="otpActionModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeOtpModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+            <h3 id="otpModalTitle" class="text-xl font-extrabold text-slate-900">Verify Mobile Number with OTP</h3>
+            <div class="space-y-3 mt-4">
+                <input type="text" id="actionName" placeholder="Your Name / Trust Name" class="w-full border border-slate-300 rounded-xl p-3 text-sm">
+                <div class="flex gap-2">
+                    <input type="tel" id="actionPhone" maxlength="10" placeholder="10-digit Mobile Number" class="flex-1 border border-slate-300 rounded-xl p-3 text-sm">
+                    <button type="button" onclick="sendActionOtp()" class="bg-emerald-700 text-white font-bold px-4 rounded-xl text-xs hover:bg-emerald-800 whitespace-nowrap">Send OTP</button>
+                </div>
+                <div id="actionOtpMsg" class="hidden text-xs font-semibold p-2.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200"></div>
+                <div id="actionOtpBox" class="hidden space-y-2">
+                    <input type="text" id="actionOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full border border-slate-300 rounded-xl p-3 text-sm font-mono tracking-widest text-center">
+                    <button type="button" onclick="verifyAndCompleteAction()" class="w-full bg-indigo-700 text-white font-extrabold py-3 rounded-xl text-sm hover:bg-indigo-800">Verify OTP & Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <header class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center py-14 px-6">
+            <div class="lg:col-span-7">
+                <span class="bg-white/10 text-amber-300 text-xs uppercase px-3.5 py-1.5 rounded-full font-bold">🔐 Mobile OTP • Original Trust Verification • 26 Languages</span>
+                <h1 data-i18n="hero_title" class="text-4xl md:text-5xl font-black mt-4 leading-tight">Turn Surplus Food Into Shared Smiles.</h1>
+                <p data-i18n="hero_desc" class="mt-4 text-emerald-100 text-base md:text-lg">Upload food photo for AI portion calculation. Donors, volunteers, and charities are verified via OTP and Trust Code check.</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="#donate-section" data-i18n="btn_start_donate" class="bg-amber-400 text-emerald-950 font-extrabold px-6 py-3 rounded-xl hover:bg-amber-300 transition">Donate Food</a>
+                    <a href="#volunteer-section" data-i18n="btn_join_vol" class="bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl border border-emerald-500 hover:bg-emerald-600 transition">Join Volunteer</a>
+                </div>
+            </div>
+            <div class="lg:col-span-5">
+                <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80" alt="Food Donation" class="w-full h-80 object-cover rounded-3xl shadow-2xl border-4 border-emerald-700">
+            </div>
+        </div>
+        <div class="bg-black/30 border-t border-white/10">
+            <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 py-5 px-6 text-center">
+                <div><div class="text-2xl font-black text-amber-400">5000+</div><div class="text-xs text-emerald-200 uppercase font-bold">Meals Rescued</div></div>
+                <div><div class="text-2xl font-black text-emerald-400">5kg</div><div class="text-xs text-emerald-200 uppercase font-bold">CO₂ Saved</div></div>
+                <div><div class="text-2xl font-black text-sky-400">{{ stats.volunteers }}</div><div class="text-xs text-emerald-200 uppercase font-bold">Verified Volunteers</div></div>
+                <div><div class="text-2xl font-black text-indigo-300">{{ stats.charities }}</div><div class="text-xs text-emerald-200 uppercase font-bold">Verified Trusts</div></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. Donate Surplus Food (OTP) -->
+    <section id="donate-section" class="max-w-5xl mx-auto my-14 px-6">
+        <div class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+            <h3 data-i18n="sec_donate_title" class="text-2xl font-extrabold text-slate-900 mb-2">1. Donate Surplus Food (AI Portion Calculator + OTP)</h3>
+            <p data-i18n="sec_donate_sub" class="text-slate-500 mb-6">Upload a photo of fresh leftover food. AI estimates servings, then verify your mobile number via OTP to post.</p>
+
+            <form id="uploadForm" class="space-y-4">
+                <div class="border-2 border-dashed border-emerald-300 rounded-2xl p-6 text-center bg-emerald-50/50">
+                    <input type="file" id="foodImageInput" accept="image/*" required class="block w-full text-sm text-slate-600 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-emerald-700 file:text-white cursor-pointer">
+                </div>
+                <button type="submit" data-i18n="btn_analyze" class="w-full bg-emerald-700 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-800 transition">Analyze Food with AI</button>
+            </form>
+
+            <div id="loading" class="hidden text-center py-6"><p class="text-emerald-700 font-bold animate-pulse">AI is analyzing food portions...</p></div>
+
+            <div id="resultSection" class="hidden mt-8 pt-8 border-t border-slate-200">
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6">
+                    <h4 class="font-extrabold text-amber-900 text-lg">AI Portion Estimate</h4>
+                    <p class="text-slate-700 mt-1"><strong>Detected Food:</strong> <span id="aiFoodName"></span></p>
+                    <p class="text-slate-700"><strong>Can Feed:</strong> <span id="aiServings" class="text-emerald-700 font-black text-2xl"></span> members</p>
+                    <p class="text-sm text-slate-600 mt-1" id="aiNotes"></p>
+                </div>
+
+                <form id="detailsForm" class="space-y-4">
+                    <input type="hidden" id="uploadedImageUrl">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input type="text" id="donorName" required placeholder="Your Name / Organization" class="border border-slate-300 rounded-xl p-3">
+                        <div class="flex gap-2">
+                            <input type="tel" id="donorContact" maxlength="10" required placeholder="10-digit Mobile (OTP)" class="flex-1 border border-slate-300 rounded-xl p-3">
+                            <button type="button" onclick="sendDonorOtp()" class="bg-emerald-700 text-white font-bold px-4 rounded-xl text-xs hover:bg-emerald-800 whitespace-nowrap">Send OTP</button>
+                        </div>
+                    </div>
+                    <div id="donorOtpMsg" class="hidden text-xs font-semibold p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200"></div>
+                    <div id="donorOtpBox" class="hidden flex gap-2 items-center">
+                        <input type="text" id="donorOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" class="border border-slate-300 rounded-xl p-3 text-sm font-mono tracking-widest w-48 text-center">
+                        <button type="button" onclick="verifyDonorOtp()" class="bg-indigo-700 text-white font-bold px-5 py-3 rounded-xl text-sm hover:bg-indigo-800">Verify OTP</button>
+                        <span id="donorVerifiedBadge" class="hidden text-emerald-700 font-extrabold text-sm">Verified</span>
+                    </div>
+                    <textarea id="donorAddress" rows="2" required placeholder="Full Pickup Address" class="w-full border border-slate-300 rounded-xl p-3"></textarea>
+                    <button type="submit" class="w-full bg-amber-400 text-emerald-950 font-extrabold py-3.5 rounded-xl hover:bg-amber-300 transition">Confirm & Post Donation</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Live Food Feed -->
+    <section class="max-w-7xl mx-auto my-14 px-6">
+        <h3 data-i18n="sec_live_title" class="text-2xl font-extrabold text-slate-900 mb-6">Available Food Donations & OTP-Verified Pickup</h3>
+        <div class="grid md:grid-cols-3 gap-6">
+            {% for item in donations %}
+            <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <img src="C:\Users\shanm\OneDrive\Pictures\photo 2.jpg" alt="{{ item.food_item }}" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <div class="flex justify-between items-center">
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">~25 members</span>
+                            <span class="text-xs font-mono text-slate-400">{{ item.id }}</span>
+                        </div>
+                        <h4 class="font-bold text-lg mt-2.5 text-slate-900">{{ item.food_item }}</h4>
+                        <p class="text-sm text-slate-600 mt-2"><strong>Donor:</strong> {{ item.donor_name }}</p>
+                        <p class="text-sm text-slate-600"><strong>Address:</strong> {{ item.address }}</p>
+                        <p class="text-sm text-slate-600"><strong>Contact:</strong> {{ item.contact }} <span class="text-emerald-600 text-xs font-bold">OTP Verified</span></p>
+                    </div>
+                </div>
+                <div class="px-5 pb-5 space-y-2.5">
+                    {% if item.claimed_by %}
+                        <div class="bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold p-2.5 rounded-xl text-center">Accepted by: {{ item.claimed_by }}</div>
+                    {% else %}
+                        <button onclick="openOtpModal('claim', '{{ item.id }}')" class="w-full bg-indigo-600 text-white text-xs font-bold py-2.5 rounded-xl hover:bg-indigo-700 transition">Accept Food (Verify OTP)</button>
+                    {% endif %}
+                    {% if item.picked_up_by %}
+                        <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold p-2.5 rounded-xl text-center">Picked up by: {{ item.picked_up_by }}<br><span class="text-[11px] font-normal">{{ item.pickup_time }}</span></div>
+                    {% else %}
+                        <button onclick="openOtpModal('pickup', '{{ item.id }}')" class="w-full bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl hover:bg-emerald-700 transition">Confirm Pickup (Verify OTP)</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 3. Waste Food Recycling -->
+    <section id="waste-section" class="max-w-5xl mx-auto my-14 px-6">
+        <div class="bg-stone-900 text-white rounded-3xl shadow-xl p-8">
+            <h3 data-i18n="sec_waste_title" class="text-2xl font-extrabold mb-2">Spoiled / Wasted Food AI Recycling Guide</h3>
+            <p data-i18n="sec_waste_sub" class="text-stone-300 mb-6">Upload a photo of wasted food scraps for step-by-step recycling instructions.</p>
+            <form id="wasteForm" class="space-y-4">
+                <input type="file" id="wasteImageInput" accept="image/*" required class="block w-full text-sm text-stone-300 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:bg-lime-500 file:text-stone-950 font-bold">
+                <button type="submit" class="w-full bg-lime-500 text-stone-950 font-extrabold py-3.5 rounded-xl hover:bg-lime-400">Detect Waste Food & Show Recycling Steps</button>
+            </form>
+            <div id="wasteLoading" class="hidden text-center py-6"><p class="text-lime-400 font-bold animate-pulse">Analyzing...</p></div>
+            <div id="wasteResult" class="hidden mt-6 bg-stone-800 border border-lime-500/40 rounded-2xl p-6">
+                <p class="text-lime-300 text-sm font-bold uppercase" id="wasteMethod"></p>
+                <h4 class="text-xl font-bold mt-1" id="wasteItemName"></h4>
+                <ol id="wasteStepsList" class="list-decimal list-inside space-y-2 text-stone-200 text-sm mt-3"></ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Join as Volunteer (WITH OTP) + Certificate -->
+    <section id="volunteer-section" class="max-w-5xl mx-auto my-14 px-6">
+        <div class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+            <h3 data-i18n="sec_vol_title" class="text-2xl font-extrabold text-slate-900 mb-2">Join as a Food Pickup Volunteer (OTP Verified)</h3>
+            <p data-i18n="sec_vol_sub" class="text-slate-500 mb-6">Verify your mobile number via OTP to register as a volunteer and receive your official certificate.</p>
+
+            <form id="volunteerForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <input type="text" id="volName" required placeholder="Volunteer Full Name" class="border border-slate-300 rounded-xl p-3">
+                    <div class="flex gap-2">
+                        <input type="tel" id="volContact" maxlength="10" required placeholder="10-digit Mobile (OTP)" class="flex-1 border border-slate-300 rounded-xl p-3">
+                        <button type="button" onclick="sendVolOtp()" class="bg-emerald-700 text-white font-bold px-4 rounded-xl text-xs hover:bg-emerald-800 whitespace-nowrap">Send OTP</button>
+                    </div>
+                </div>
+                <div id="volOtpMsg" class="hidden text-xs font-semibold p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200"></div>
+                <div id="volOtpBox" class="hidden flex gap-2 items-center">
+                    <input type="text" id="volOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" class="border border-slate-300 rounded-xl p-3 text-sm font-mono tracking-widest w-48 text-center">
+                    <button type="button" onclick="verifyVolOtp()" class="bg-indigo-700 text-white font-bold px-5 py-3 rounded-xl text-sm hover:bg-indigo-800">Verify OTP</button>
+                    <span id="volVerifiedBadge" class="hidden text-emerald-700 font-extrabold text-sm">Verified</span>
+                </div>
+                <textarea id="volAddress" rows="2" required placeholder="Address / Pickup Area" class="w-full border border-slate-300 rounded-xl p-3"></textarea>
+                <button type="submit" class="w-full bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl hover:bg-emerald-800">Register & Generate Certificate</button>
+            </form>
+
+            <div id="certificateWrapper" class="hidden mt-8">
+                <div id="certificatePrintArea" class="bg-amber-50/70 border-8 border-double border-emerald-800 rounded-2xl p-8 text-center">
+                    <div class="text-emerald-800 font-bold uppercase text-xs">ShareBite Global Initiative</div>
+                    <h2 class="text-3xl font-serif font-extrabold mt-2">Certificate of Appreciation</h2>
+                    <h3 id="certVolName" class="text-3xl font-bold text-emerald-800 my-3"></h3>
+                    <p class="text-sm text-slate-700">For joining as an OTP-Verified Community Food Rescue Volunteer.</p>
+                    <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-between text-xs text-slate-600">
+                        <span>ID: <strong id="certVolId"></strong></span>
+                        <span>Area: <strong id="certVolArea"></strong></span>
+                        <span>Date: <strong id="certVolDate"></strong></span>
+                    </div>
+                </div>
+                <button onclick="window.print()" class="mt-4 bg-amber-400 text-emerald-950 font-extrabold px-6 py-2.5 rounded-xl no-print">Print / Save PDF</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Join as Charity / Trust (ORIGINAL vs DUPLICATE TRUST CODE CHECK) -->
+    <section id="charity-section" class="max-w-5xl mx-auto my-14 px-6">
+        <div class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100">
+            <h3 data-i18n="sec_charity_title" class="text-2xl font-extrabold text-slate-900 mb-2">Join as a Charity or Trust (Trust Code Verification)</h3>
+            <p data-i18n="sec_charity_sub" class="text-slate-500 mb-6">Enter your Trust Registration Code to verify whether it is an Original Trust or a Duplicate Code before joining.</p>
+
+            <form id="charityForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <input type="text" id="charityName" required placeholder="Charity / Trust Name" class="border border-slate-300 rounded-xl p-3">
+                    <div class="flex gap-2">
+                        <input type="text" id="charityReg" required placeholder="Trust Code (e.g. TN/TRUST/2024/5512)" class="flex-1 border border-slate-300 rounded-xl p-3 uppercase font-mono text-sm">
+                        <button type="button" onclick="verifyTrustCode()" class="bg-indigo-700 text-white font-bold px-4 rounded-xl text-xs hover:bg-indigo-800 whitespace-nowrap">Check Code</button>
+                    </div>
+                </div>
+                <div id="trustCodeMsg" class="hidden text-xs font-bold p-3 rounded-xl border"></div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <input type="tel" id="charityContact" required placeholder="Contact Number" class="border border-slate-300 rounded-xl p-3">
+                    <input type="number" id="charityCapacity" required placeholder="Members Fed Daily" class="border border-slate-300 rounded-xl p-3">
+                </div>
+                <textarea id="charityAddress" rows="2" required placeholder="Full Address" class="w-full border border-slate-300 rounded-xl p-3"></textarea>
+                <button type="submit" class="w-full bg-indigo-700 text-white font-extrabold py-3.5 rounded-xl hover:bg-indigo-800">Register Verified Charity / Trust</button>
+            </form>
+
+            {% if charities %}
+            <div class="mt-8 pt-6 border-t border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3 text-sm">Registered Verified Trusts ({{ charities|length }})</h4>
+                <div class="grid md:grid-cols-2 gap-3">
+                    {% for c in charities %}
+                    <div class="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 text-xs">
+                        <strong>{{ c.name }}</strong> <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold ml-1">{{ c.status }}</span><br>
+                        <span class="font-mono text-slate-600">Code: {{ c.reg_no }}</span> | Feeds ~{{ c.capacity }}/day
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <script>
+        let currentLang = 'en';
+        let currentFoodItem = "";
+        let currentServings = 0;
+        let donorPhoneVerified = false;
+        let volPhoneVerified = false;
+        let modalActionType = "";
+        let modalDonationId = "";
+
+        // Built-in instant translations so language changes IMMEDIATELY without waiting on API
+        const builtInDict = {
+            en: {
+                nav_donate: "Donate Food", nav_waste: "Waste Recycle", nav_volunteer: "Volunteer", nav_charity: "Charity/Trust",
+                hero_title: "Turn Surplus Food Into Shared Smiles.",
+                hero_desc: "Upload food photo for AI portion calculation. Donors, volunteers, and charities are verified via OTP and Trust Code check.",
+                btn_start_donate: "Donate Food", btn_join_vol: "Join Volunteer",
+                sec_donate_title: "1. Donate Surplus Food (AI Portion Calculator + OTP)",
+                sec_donate_sub: "Upload a photo of fresh leftover food. AI estimates servings, then verify your mobile number via OTP to post.",
+                btn_analyze: "Analyze Food with AI",
+                sec_live_title: "Available Food Donations & OTP-Verified Pickup",
+                sec_waste_title: "Spoiled / Wasted Food AI Recycling Guide",
+                sec_waste_sub: "Upload a photo of wasted food scraps for step-by-step recycling instructions.",
+                sec_vol_title: "Join as a Food Pickup Volunteer (OTP Verified)",
+                sec_vol_sub: "Verify your mobile number via OTP to register as a volunteer and receive your official certificate.",
+                sec_charity_title: "Join as a Charity or Trust (Trust Code Verification)",
+                sec_charity_sub: "Enter your Trust Registration Code to verify whether it is an Original Trust or a Duplicate Code before joining."
+            },
+            ta: {
+                nav_donate: "உணவு தானம்", nav_waste: "கழிவு மறுசுழற்சி", nav_volunteer: "தன்னார்வலர்", nav_charity: "அறக்கட்டளை",
+                hero_title: "மிஞ்சிய உணவை பகிர்ந்து புன்னகையை உருவாக்குங்கள்.",
+                hero_desc: "உணவு படத்தை பதிவேற்றி AI மூலம் கணக்கிடுங்கள். தானம் செய்பவர்கள், தன்னார்வலர்கள் மற்றும் அறக்கட்டளைகள் OTP மற்றும் Trust Code மூலம் சரிபார்க்கப்படுகின்றன.",
+                btn_start_donate: "உணவு தானம் செய்", btn_join_vol: "தன்னார்வலராக இணைய",
+                sec_donate_title: "1. உணவு தானம் (AI அளவு கணிப்பான் + OTP)",
+                sec_donate_sub: "உணவின் படத்தைப் பதிவேற்றவும்; மொபைல் OTP சரிபார்த்த பின் பதிவிடலாம்.",
+                btn_analyze: "AI மூலம் உணவை ஆய்வு செய்",
+                sec_live_title: "தானத்திற்கு தயாராக உள்ள உணவுகள் & OTP சரிபார்ப்பு",
+                sec_waste_title: "வீணான உணவை மறுசுழற்சி செய்யும் AI வழிகாட்டி",
+                sec_waste_sub: "கெட்டுப்போன உணவின் படத்தைப் பதிவேற்றி மறுசுழற்சி முறைகளைத் தெரிந்துகொள்ளுங்கள்.",
+                sec_vol_title: "உணவு சேகரிக்கும் தன்னார்வலராக இணைய (OTP சரிபார்ப்பு)",
+                sec_vol_sub: "மொபைல் OTP சரிபார்த்து தன்னார்வலராக பதிவு செய்து சான்றிதழ் பெறுங்கள்.",
+                sec_charity_title: "அறக்கட்டளையாக இணைய (Trust Code சரிபார்ப்பு)",
+                sec_charity_sub: "உங்கள் Trust Code அசல் (Original) அல்லது போலி (Duplicate) என்பதை சரிபார்த்து இணையுங்கள்."
+            },
+            ml: {
+                nav_donate: "ഭക്ഷണ ദാനം", nav_waste: "റീസൈക്ലിംഗ്", nav_volunteer: "വോളണ്ടിയർ", nav_charity: "ചാരിറ്റി/ട്രസ്റ്റ്",
+                hero_title: "മിച്ചമുള്ള ഭക്ഷണം പങ്കുവെക്കൂ, പുഞ്ചിരി പടർത്തൂ.",
+                hero_desc: "ഭക്ഷണത്തിന്റെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്ത് AI വഴി കണക്കാക്കാം. OTP, ട്രസ്റ്റ് കോഡ് പരിശോധന ലഭ്യമാണ്.",
+                btn_start_donate: "ഭക്ഷണം ദാനം ചെയ്യുക", btn_join_vol: "വോളണ്ടിയറാകുക",
+                sec_donate_title: "1. ഭക്ഷണ ദാനം (AI + OTP)",
+                sec_donate_sub: "ഫോട്ടോ അപ്‌ലോഡ് ചെയ്ത് മൊബൈൽ OTP പരിശോധിക്കുക.",
+                btn_analyze: "AI ഉപയോഗിച്ച് പരിശോധിക്കുക",
+                sec_live_title: "ലഭ്യമായ ഭക്ഷണ ദാനങ്ങൾ",
+                sec_waste_title: "ഭക്ഷ്യമാലിന്യ റീസൈക്ലിംഗ് ഗൈഡ്",
+                sec_waste_sub: "പാഴായ ഭക്ഷണത്തിന്റെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.",
+                sec_vol_title: "വോളണ്ടിയറായി ചേരുക (OTP)",
+                sec_vol_sub: "OTP സ്ഥിരീകരിച്ച് സർട്ടിഫിക്കറ്റ് നേടുക.",
+                sec_charity_title: "ചാരിറ്റി/ട്രസ്റ്റ് (കോഡ് പരിശോധന)",
+                sec_charity_sub: "ഒറിജിനൽ ആണോ ഡ്യൂപ്ലിക്കേറ്റ് ആണോ എന്ന് പരിശോധിക്കുക."
+            },
+            hi: {
+                nav_donate: "भोजन दान", nav_waste: "रीसाइक्लिंग", nav_volunteer: "स्वयंसेवक", nav_charity: "चैरिटी/ट्रस्ट",
+                hero_title: "बचे हुए भोजन को मुस्कान में बदलें।",
+                hero_desc: "AI से भोजन की मात्रा जानें। दाता, स्वयंसेवक और ट्रस्ट OTP और ट्रस्ट कोड द्वारा सत्यापित होते हैं।",
+                btn_start_donate: "भोजन दान करें", btn_join_vol: "स्वयंसेवक बनें",
+                sec_donate_title: "1. भोजन दान करें (AI + OTP)",
+                sec_donate_sub: "भोजन की फोटो अपलोड करें और मोबाइल OTP सत्यापित करें।",
+                btn_analyze: "AI से जांच करें",
+                sec_live_title: "उपलब्ध भोजन दान",
+                sec_waste_title: "खराब भोजन AI रीसाइक्लिंग गाइड",
+                sec_waste_sub: "बचे हुए खराब भोजन की फोटो अपलोड करें।",
+                sec_vol_title: "स्वयंसेवक बनें (OTP सत्यापन)",
+                sec_vol_sub: "OTP सत्यापित करें और प्रमाण पत्र प्राप्त करें।",
+                sec_charity_title: "चैरिटी/ट्रस्ट (ट्रस्ट कोड जांच)",
+                sec_charity_sub: "मूल (Original) या डुप्लीकेट ट्रस्ट कोड की जांच करें।"
+            },
+            kn: {
+                nav_donate: "ಆಹಾರ ದಾನ", nav_waste: "ಮರುಬಳಕೆ", nav_volunteer: "ಸ್ವಯಂಸೇವಕ", nav_charity: "ಚಾರಿಟಿ/ಟ್ರಸ್ಟ್",
+                hero_title: "ಉಳಿದ ಆಹಾರವನ್ನು ಹಂಚಿ ನಗು ಮೂಡಿಸಿ.",
+                hero_desc: "AI ಮೂಲಕ ಆಹಾರ ಪ್ರಮಾಣವನ್ನು ತಿಳಿಯಿರಿ. OTP ಮತ್ತು ಟ್ರಸ್ಟ್ ಕೋಡ್ ಪರಿಶೀಲನೆ ಲಭ್ಯವಿದೆ.",
+                btn_start_donate: "ಆಹಾರ ದಾನ ಮಾಡಿ", btn_join_vol: "ಸ್ವಯಂಸೇವಕರಾಗಿ ಸೇರಿ",
+                sec_donate_title: "1. ಆಹಾರ ದಾನ (AI + OTP)",
+                sec_donate_sub: "ಆಹಾರದ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು OTP ಪರಿಶೀಲಿಸಿ.",
+                btn_analyze: "AI ಮೂಲಕ ವಿಶ್ಲೇಷಿಸಿ",
+                sec_live_title: "ಲಭ್ಯವಿರುವ ಆಹಾರ ದಾನಗಳು",
+                sec_waste_title: "ತ್ಯಾಜ್ಯ ಆಹಾರ AI ಮರುಬಳಕೆ ಮಾರ್ಗದರ್ಶಿ",
+                sec_waste_sub: "ಹಾಳಾದ ಆಹಾರದ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+                sec_vol_title: "ಸ್ವಯಂಸೇವಕರಾಗಿ ಸೇರಿ (OTP)",
+                sec_vol_sub: "OTP ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ ಪಡೆಯಿರಿ.",
+                sec_charity_title: "ಚಾರಿಟಿ/ಟ್ರಸ್ಟ್ (ಟ್ರಸ್ಟ್ ಕೋಡ್ ಪರಿಶೀಲನೆ)",
+                sec_charity_sub: "ಮೂಲ (Original) ಅಥವಾ ನಕಲಿ (Duplicate) ಕೋಡ್ ಪರಿಶೀಲಿಸಿ."
+            }
+        };
+
+        function applyDict(dict) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (dict[k]) el.innerText = dict[k];
+            });
+        }
+
+        async function selectLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('langSwitcher').value = lang;
+            if (builtInDict[lang]) {
+                applyDict(builtInDict[lang]);
+                return;
+            }
+            document.getElementById('translatingBadge').classList.remove('hidden');
+            try {
+                const res = await fetch('/translate-ui', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lang, strings: builtInDict.en })
+                });
+                const dict = await res.json();
+                if (!dict.error) applyDict(dict);
+            } catch (e) {
+                console.error(e);
+            } finally {
+                document.getElementById('translatingBadge').classList.add('hidden');
+            }
+        }
+
+        // Donor OTP
+        async function sendDonorOtp() {
+            const phone = document.getElementById('donorContact').value;
+            const res = await fetch('/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+            const data = await res.json();
+            const msg = document.getElementById('donorOtpMsg');
+            msg.classList.remove('hidden');
+            if (data.error) { msg.innerText = data.error; return; }
+            msg.innerText = data.message;
+            document.getElementById('donorOtpBox').classList.remove('hidden');
+            donorPhoneVerified = false;
+            document.getElementById('donorVerifiedBadge').classList.add('hidden');
+        }
+        async function verifyDonorOtp() {
+            const phone = document.getElementById('donorContact').value;
+            const otp = document.getElementById('donorOtpInput').value;
+            const res = await fetch('/verify-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp }) });
+            const data = await res.json();
+            if (data.status === 'verified') {
+                donorPhoneVerified = true;
+                document.getElementById('donorVerifiedBadge').classList.remove('hidden');
+                alert("Donor mobile number verified!");
+            } else { alert(data.error || "Invalid OTP"); }
+        }
+
+        // Volunteer OTP
+        async function sendVolOtp() {
+            const phone = document.getElementById('volContact').value;
+            const res = await fetch('/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+            const data = await res.json();
+            const msg = document.getElementById('volOtpMsg');
+            msg.classList.remove('hidden');
+            if (data.error) { msg.innerText = data.error; return; }
+            msg.innerText = data.message;
+            document.getElementById('volOtpBox').classList.remove('hidden');
+            volPhoneVerified = false;
+            document.getElementById('volVerifiedBadge').classList.add('hidden');
+        }
+        async function verifyVolOtp() {
+            const phone = document.getElementById('volContact').value;
+            const otp = document.getElementById('volOtpInput').value;
+            const res = await fetch('/verify-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp }) });
+            const data = await res.json();
+            if (data.status === 'verified') {
+                volPhoneVerified = true;
+                document.getElementById('volVerifiedBadge').classList.remove('hidden');
+                alert("Volunteer mobile number verified!");
+            } else { alert(data.error || "Invalid OTP"); }
+        }
+
+        // Check Trust Code (Original vs Duplicate)
+        async function verifyTrustCode() {
+            const reg_no = document.getElementById('charityReg').value;
+            const res = await fetch('/check-trust-code', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reg_no })
+            });
+            const data = await res.json();
+            const box = document.getElementById('trustCodeMsg');
+            box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'bg-rose-50', 'text-rose-900', 'border-rose-300', 'bg-amber-50', 'text-amber-900', 'border-amber-300');
+            box.innerText = data.message;
+            if (data.status === 'original') {
+                box.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+            } else if (data.status === 'duplicate') {
+                box.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-300');
+            } else {
+                box.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300');
+            }
+        }
+
+        // Accept / Pickup OTP Modal
+        function openOtpModal(type, donationId) {
+            modalActionType = type;
+            modalDonationId = donationId;
+            document.getElementById('otpModalTitle').innerText = type === 'claim' ? "Accept Food — Verify OTP" : "Confirm Pickup — Verify OTP";
+            document.getElementById('otpActionModal').classList.remove('hidden');
+            document.getElementById('actionOtpBox').classList.add('hidden');
+            document.getElementById('actionOtpMsg').classList.add('hidden');
+        }
+        function closeOtpModal() { document.getElementById('otpActionModal').classList.add('hidden'); }
+        async function sendActionOtp() {
+            const phone = document.getElementById('actionPhone').value;
+            const res = await fetch('/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+            const data = await res.json();
+            const msg = document.getElementById('actionOtpMsg');
+            msg.classList.remove('hidden');
+            if (data.error) { msg.innerText = data.error; return; }
+            msg.innerText = data.message;
+            document.getElementById('actionOtpBox').classList.remove('hidden');
+        }
+        async function verifyAndCompleteAction() {
+            const name = document.getElementById('actionName').value.trim();
+            const phone = document.getElementById('actionPhone').value.trim();
+            const otp = document.getElementById('actionOtpInput').value.trim();
+            if (!name) { alert("Enter name"); return; }
+            const vRes = await fetch('/verify-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp }) });
+            const vData = await vRes.json();
+            if (vData.status !== 'verified') { alert(vData.error || "Invalid OTP"); return; }
+            const endpoint = modalActionType === 'claim' ? '/claim-food' : '/confirm-pickup';
+            const body = modalActionType === 'claim' ? { donation_id: modalDonationId, charity_name: name, phone } : { donation_id: modalDonationId, volunteer_name: name, phone };
+            const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (res.ok) { alert("OTP verified & confirmed!"); window.location.reload(); }
+        }
+
+        // Food Analyze & Submit
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData();
+            fd.append('food_image', document.getElementById('foodImageInput').files[0]);
+            fd.append('lang', currentLang);
+            document.getElementById('loading').classList.remove('hidden');
+            const res = await fetch('/analyze-food', { method: 'POST', body: fd });
+            const data = await res.json();
+            document.getElementById('loading').classList.add('hidden');
+            if (data.error) { alert(data.error); return; }
+            currentFoodItem = data.food_item; currentServings = data.servings;
+            document.getElementById('aiFoodName').innerText = data.food_item;
+            document.getElementById('aiServings').innerText = data.servings;
+            document.getElementById('aiNotes').innerText = data.notes;
+            document.getElementById('uploadedImageUrl').value = data.image_url;
+            document.getElementById('resultSection').classList.remove('hidden');
+        });
+        document.getElementById('detailsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!donorPhoneVerified) { alert("Please verify donor mobile OTP first!"); return; }
+            const res = await fetch('/submit-donation', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    food_item: currentFoodItem, servings: currentServings,
+                    donor_name: document.getElementById('donorName').value,
+                    contact: document.getElementById('donorContact').value,
+                    address: document.getElementById('donorAddress').value,
+                    image_url: document.getElementById('uploadedImageUrl').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) { alert("Donation posted!"); window.location.reload(); } else { alert(data.error); }
+        });
+
+        // Waste Food
+        document.getElementById('wasteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData();
+            fd.append('waste_image', document.getElementById('wasteImageInput').files[0]);
+            fd.append('lang', currentLang);
+            document.getElementById('wasteLoading').classList.remove('hidden');
+            const res = await fetch('/analyze-waste', { method: 'POST', body: fd });
+            const data = await res.json();
+            document.getElementById('wasteLoading').classList.add('hidden');
+            if (data.error) { alert(data.error); return; }
+            document.getElementById('wasteMethod').innerText = data.method;
+            document.getElementById('wasteItemName').innerText = data.waste_item;
+            const list = document.getElementById('wasteStepsList');
+            list.innerHTML = "";
+            data.steps.forEach(s => { const li = document.createElement('li'); li.innerText = s; list.appendChild(li); });
+            document.getElementById('wasteResult').classList.remove('hidden');
+        });
+
+        // Volunteer Submit
+        document.getElementById('volunteerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!volPhoneVerified) { alert("Please verify volunteer mobile OTP first!"); return; }
+            const res = await fetch('/register-volunteer', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('volName').value,
+                    contact: document.getElementById('volContact').value,
+                    address: document.getElementById('volAddress').value
+                })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                document.getElementById('certVolName').innerText = data.volunteer.name;
+                document.getElementById('certVolId').innerText = data.volunteer.id;
+                document.getElementById('certVolArea').innerText = data.volunteer.address;
+                document.getElementById('certVolDate').innerText = data.volunteer.date;
+                document.getElementById('certificateWrapper').classList.remove('hidden');
+            } else { alert(data.error); }
+        });
+
+        // Charity Submit
+        document.getElementById('charityForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/register-charity', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('charityName').value,
+                    reg_no: document.getElementById('charityReg').value,
+                    contact: document.getElementById('charityContact').value,
+                    capacity: document.getElementById('charityCapacity').value,
+                    address: document.getElementById('charityAddress').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) { alert("Verified Original Trust registered!"); window.location.reload(); }
+            else { alert(data.error); }
+        });
+    </script>
+</body>
+</html>
