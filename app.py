@@ -21,7 +21,7 @@ DB_PATH = 'sharebite.db'
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 # Real SMS OTP-kku Fast2SMS API Key inga podunga (https://www.fast2sms.com)
-FAST2SMS_API_KEY = ""
+FAST2SMS_API_KEY = os.environ.get("FAST2SMS_API_KEY", "")
 
 otp_store = {}
 verified_phones = set()
@@ -384,5 +384,6 @@ def confirm_pickup():
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
+
 
 
